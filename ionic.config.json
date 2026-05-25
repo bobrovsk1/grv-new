@@ -1,0 +1,7 @@
+{
+  "name": "gruz-v-reis",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}
