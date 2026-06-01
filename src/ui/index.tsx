@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import { IonContent, IonPage } from '@ionic/react';
 import './ui.css';
 
 type ButtonProps = {
@@ -136,18 +135,15 @@ export const PageFrame = ({
   actions?: ReactNode;
   children: ReactNode;
 }) => (
-  <IonPage>
-    <IonContent fullscreen className="grv-page">
-      <div className="grv-shell">
-        <header className="grv-page-header">
-          <div>
-            <h1 className="grv-page-title">{title}</h1>
-            {subtitle && <p className="grv-page-subtitle">{subtitle}</p>}
-          </div>
-          {actions}
-        </header>
-        {children}
+  <section className="grv-page">
+    <header className="grv-page-header">
+      <div>
+        <span className="grv-section-kicker">{title.includes('GruzReis') ? 'Платформа' : 'Раздел'}</span>
+        <h1 className="grv-page-title">{title}</h1>
+        {subtitle && <p className="grv-page-subtitle">{subtitle}</p>}
       </div>
-    </IonContent>
-  </IonPage>
+      {actions}
+    </header>
+    {children}
+  </section>
 );

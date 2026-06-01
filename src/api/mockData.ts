@@ -35,6 +35,28 @@ export const mockUsers: User[] = [
     token: 'mock-driver-token',
     user_type: 1,
   },
+  {
+    id: 'u-dispatcher-1',
+    name: 'Мария Соколова',
+    phone: '+79992223344',
+    email: 'dispatcher@gruzreis.test',
+    role: 'dispatcher',
+    company: 'ТК Восточный Маршрут',
+    city: 'Иркутск',
+    token: 'mock-dispatcher-token',
+    user_type: 2,
+  },
+  {
+    id: 'u-manager-1',
+    name: 'Олег Матвеев',
+    phone: '+79993334455',
+    email: 'manager@gruzreis.test',
+    role: 'manager',
+    company: 'Частный логист',
+    city: 'Красноярск',
+    token: 'mock-manager-token',
+    user_type: 3,
+  },
 ];
 
 export const cargos: Cargo[] = [

@@ -1,31 +1,10 @@
-import {
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonMenu,
-  IonMenuToggle,
-  IonNote,
-} from '@ionic/react';
-
-import { useLocation } from 'react-router-dom';
-import {
-  briefcaseOutline,
-  businessOutline,
-  carOutline,
-  chatbubbleEllipsesOutline,
-  logOutOutline,
-  sparklesOutline,
-} from 'ionicons/icons';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../Store/Store';
 import './Menu.css';
 
 interface AppPage {
   url: string;
-  iosIcon: string;
-  mdIcon: string;
+  icon: string;
   title: string;
 }
 
@@ -33,40 +12,54 @@ const appPages: AppPage[] = [
   {
     title: 'Главная',
     url: '/',
-    iosIcon: businessOutline,
-    mdIcon: businessOutline
+    icon: '⌂',
   },
   {
-    title: 'Заказчик',
+    title: 'Грузы',
     url: '/customer',
-    iosIcon: briefcaseOutline,
-    mdIcon: briefcaseOutline
+    icon: '▦',
   },
   {
     title: 'Водитель',
     url: '/driver',
-    iosIcon: carOutline,
-    mdIcon: carOutline
+    icon: '☷',
+  },
+  {
+    title: 'Логистика',
+    url: '/operations',
+    icon: '☰',
   },
   {
     title: 'Кабинет',
     url: '/account',
-    iosIcon: businessOutline,
-    mdIcon: businessOutline
+    icon: '◫',
   },
   {
     title: 'Чат',
     url: '/chat',
-    iosIcon: chatbubbleEllipsesOutline,
-    mdIcon: chatbubbleEllipsesOutline
+    icon: '▱',
   },
   {
     title: 'AI',
     url: '/ai',
-    iosIcon: sparklesOutline,
-    mdIcon: sparklesOutline
+    icon: '✦',
   }
 ];
+
+const makeInitials = (name?: string) =>
+  (name ?? 'ГР')
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const getRoleLabel = (role?: string) => {
+  if (role === 'driver') return 'Перевозчик';
+  if (role === 'dispatcher') return 'Логистическая компания';
+  if (role === 'manager') return 'Менеджер';
+  return 'Грузовладелец';
+};
 
 const Menu: React.FC = () => {
   const location = useLocation();
@@ -74,28 +67,43 @@ const Menu: React.FC = () => {
   const logout = useAuthStore((state) => state.logout);
 
   return (
-    <IonMenu contentId="main" type="overlay">
-      <IonContent>
-        <IonList id="inbox-list">
-          <IonListHeader>GruzReis</IonListHeader>
-          <IonNote>{user?.name ?? 'Пользователь'}</IonNote>
-          {appPages.map((appPage, index) => {
-            return (
-              <IonMenuToggle key={index} autoHide={false}>
-                <IonItem className={location.pathname === appPage.url ? 'selected' : ''} routerLink={appPage.url} routerDirection="none" lines="none" detail={false}>
-                  <IonIcon aria-hidden="true" slot="start" ios={appPage.iosIcon} md={appPage.mdIcon} />
-                  <IonLabel>{appPage.title}</IonLabel>
-                </IonItem>
-              </IonMenuToggle>
-            );
-          })}
-          <IonItem lines="none" detail={false} button onClick={logout}>
-            <IonIcon aria-hidden="true" slot="start" icon={logOutOutline} />
-            <IonLabel>Выйти</IonLabel>
-          </IonItem>
-        </IonList>
-      </IonContent>
-    </IonMenu>
+    <aside className="grv-sidebar" aria-label="Навигация">
+      <a className="grv-brand" href="/">
+        <span className="grv-brand-mark">ГР</span>
+        <span className="grv-brand-text">
+          <strong>Груз в Рейс</strong>
+          <small>логистическая платформа</small>
+        </span>
+      </a>
+
+      <nav className="grv-side-nav" aria-label="Разделы">
+        {appPages.map((appPage) => (
+          <NavLink
+            activeClassName="is-active"
+            className={location.pathname === appPage.url ? 'is-active' : ''}
+            exact={appPage.url === '/'}
+            to={appPage.url}
+            key={appPage.url}
+          >
+            <span className="grv-nav-icon" aria-hidden="true">{appPage.icon}</span>
+            <span>{appPage.title}</span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="grv-sidebar-footer">
+        <div className="grv-sidebar-user-card">
+          <span className="grv-profile-avatar">{makeInitials(user?.name)}</span>
+          <span className="grv-sidebar-user-info">
+            <strong>{user?.name ?? 'Пользователь'}</strong>
+            <span>{getRoleLabel(user?.role)}</span>
+          </span>
+        </div>
+        <button className="grv-button secondary full" type="button" onClick={logout}>
+          Выйти
+        </button>
+      </div>
+    </aside>
   );
 };
 

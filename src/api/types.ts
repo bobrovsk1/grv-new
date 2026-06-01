@@ -17,7 +17,7 @@ export type RequestPayload = {
   [key: string]: unknown;
 };
 
-export type Role = 'customer' | 'driver';
+export type Role = 'customer' | 'driver' | 'dispatcher' | 'manager';
 
 export type User = {
   id: string;

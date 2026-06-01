@@ -23,6 +23,12 @@ import { useAuthStore } from '../../Store/Store';
 import { Button, Card, ErrorBlock, Input, Loader, PageFrame, StatusBadge } from '../../ui';
 
 const money = (value: number) => new Intl.NumberFormat('ru-RU').format(value);
+const getRoleLabel = (role?: string) => {
+  if (role === 'driver') return 'Перевозчик';
+  if (role === 'dispatcher') return 'Логистическая компания';
+  if (role === 'manager') return 'Менеджер';
+  return 'Грузовладелец';
+};
 
 const AccountPage = () => {
   const token = useAuthStore((state) => state.token);
@@ -87,7 +93,7 @@ const AccountPage = () => {
             <div className="grv-grid">
               <Input label="Имя" value={user?.name ?? ''} readOnly />
               <Input label="Телефон" value={user?.phone ?? ''} readOnly />
-              <Input label="Роль" value={user?.role === 'driver' ? 'Водитель' : 'Заказчик'} readOnly />
+              <Input label="Роль" value={getRoleLabel(user?.role)} readOnly />
               <Button onClick={saveProfile}>Сохранить профиль</Button>
             </div>
           </Card>
