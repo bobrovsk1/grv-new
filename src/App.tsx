@@ -1,5 +1,6 @@
 import { IonApp, setupIonicReact } from '@ionic/react';
 import { useEffect } from 'react';
+import { apiConfig } from './api/client';
 import Login from './components/Login/Login';
 import { useAuthStore } from './Store/Store';
 import { useSocket } from './Store/socketStore';
@@ -30,7 +31,6 @@ import '@ionic/react/css/display.css';
 
 /* import '@ionic/react/css/palettes/dark.always.css'; */
 /* import '@ionic/react/css/palettes/dark.class.css'; */
-import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
@@ -40,7 +40,7 @@ setupIonicReact();
 const App: React.FC = () => {
   const auth = useAuthStore((state) => state.auth);
   const initCargosListener = useAuthStore((state) => state.initCargosListener);
-  const { socket } = useSocket({ autoConnect: true });
+  const { socket } = useSocket({ autoConnect: !apiConfig.useMockApi });
 
   useEffect(() => {
     initCargosListener();

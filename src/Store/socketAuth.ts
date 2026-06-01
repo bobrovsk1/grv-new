@@ -101,12 +101,48 @@ const requestSocket = async <TResponse>(
   const socket = await ensureConnectedSocket();
 
   const response = await new Promise<TResponse>((resolve, reject) => {
-    socket.timeout(timeout).emit(event, payload, (error: unknown, data: TResponse) => {
-      if (error) {
-        reject(error);
+    let settled = false;
+
+    const cleanup = () => {
+      socket.off(event, handleEventResponse);
+      window.clearTimeout(timeoutId);
+    };
+
+    const resolveOnce = (data: TResponse) => {
+      if (settled) {
         return;
       }
+
+      settled = true;
+      cleanup();
       resolve(data);
+    };
+
+    const rejectOnce = (error: unknown) => {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+      cleanup();
+      reject(error instanceof Error ? error : new Error(getMessage(error, `Request "${event}" failed`)));
+    };
+
+    const handleEventResponse = (data: TResponse) => {
+      resolveOnce(data);
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      rejectOnce(new Error(`Request "${event}" timeout`));
+    }, timeout);
+
+    socket.once(event, handleEventResponse);
+    socket.timeout(timeout).emit(event, payload, (error: unknown, data: TResponse) => {
+      if (error) {
+        rejectOnce(error);
+        return;
+      }
+      resolveOnce(data);
     });
   });
 

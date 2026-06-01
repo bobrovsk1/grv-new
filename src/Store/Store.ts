@@ -1,14 +1,16 @@
 import { create } from 'zustand';
 import { Socket } from 'socket.io-client';
 import { useSocketStore } from './socketStore';
+import { Role, User } from '../api/types';
 
 export type Cargo = Record<string, unknown>;
 
-export type AuthUser = {
+export type AuthUser = Omit<User, 'role'> & {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   phone: string;
+  role?: Role;
   account?: number;
   agreements?: Record<string, unknown>;
   description?: string;
@@ -17,7 +19,6 @@ export type AuthUser = {
   ratings?: Record<string, unknown>;
   seller?: string;
   user_type?: 0 | 1 | number;
-  [key: string]: unknown;
 };
 
 type AuthState = {
@@ -49,10 +50,26 @@ const normalizeCargos = (payload: unknown): Cargo[] => {
   return [];
 };
 
+const readStoredUser = (): AuthUser | null => {
+  const raw = localStorage.getItem('grv-user');
+
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(raw) as AuthUser;
+  } catch {
+    localStorage.removeItem('grv-user');
+    localStorage.removeItem('grv-token');
+    return null;
+  }
+};
+
 export const useAuthStore = create<AuthState>((set) => ({
-  auth: false,
-  user: null,
-  token: null,
+  auth: Boolean(localStorage.getItem('grv-token')),
+  user: readStoredUser(),
+  token: localStorage.getItem('grv-token'),
   cargos: [],
   setAuth: (value) => set({ auth: value }),
   setCargos: (cargos) => set({ cargos }),
@@ -75,17 +92,22 @@ export const useAuthStore = create<AuthState>((set) => ({
     socket.on('get_cargos', handleGetCargos);
     subscribedCargosSockets.add(socket);
   },
-  setAuthData: ({ user, token }) =>
+  setAuthData: ({ user, token }) => {
+    localStorage.setItem('grv-token', token);
+    localStorage.setItem('grv-user', JSON.stringify(user));
     set({
       auth: Boolean(token),
       user,
       token,
-    }),
+    });
+  },
   logout: () =>
     {
       const { socket, reset } = useSocketStore.getState();
       socket?.disconnect();
       reset();
+      localStorage.removeItem('grv-token');
+      localStorage.removeItem('grv-user');
 
       set({
         auth: false,

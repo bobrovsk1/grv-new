@@ -11,7 +11,15 @@ import {
 } from '@ionic/react';
 
 import { useLocation } from 'react-router-dom';
-import { archiveOutline, archiveSharp, bookmarkOutline, heartOutline, heartSharp, mailOutline, mailSharp, paperPlaneOutline, paperPlaneSharp, trashOutline, trashSharp, warningOutline, warningSharp } from 'ionicons/icons';
+import {
+  briefcaseOutline,
+  businessOutline,
+  carOutline,
+  chatbubbleEllipsesOutline,
+  logOutOutline,
+  sparklesOutline,
+} from 'ionicons/icons';
+import { useAuthStore } from '../Store/Store';
 import './Menu.css';
 
 interface AppPage {
@@ -23,54 +31,54 @@ interface AppPage {
 
 const appPages: AppPage[] = [
   {
-    title: 'Inbox',
-    url: '/folder/Inbox',
-    iosIcon: mailOutline,
-    mdIcon: mailSharp
+    title: 'Главная',
+    url: '/',
+    iosIcon: businessOutline,
+    mdIcon: businessOutline
   },
   {
-    title: 'Outbox',
-    url: '/folder/Outbox',
-    iosIcon: paperPlaneOutline,
-    mdIcon: paperPlaneSharp
+    title: 'Заказчик',
+    url: '/customer',
+    iosIcon: briefcaseOutline,
+    mdIcon: briefcaseOutline
   },
   {
-    title: 'Favorites',
-    url: '/folder/Favorites',
-    iosIcon: heartOutline,
-    mdIcon: heartSharp
+    title: 'Водитель',
+    url: '/driver',
+    iosIcon: carOutline,
+    mdIcon: carOutline
   },
   {
-    title: 'Archived',
-    url: '/folder/Archived',
-    iosIcon: archiveOutline,
-    mdIcon: archiveSharp
+    title: 'Кабинет',
+    url: '/account',
+    iosIcon: businessOutline,
+    mdIcon: businessOutline
   },
   {
-    title: 'Trash',
-    url: '/folder/Trash',
-    iosIcon: trashOutline,
-    mdIcon: trashSharp
+    title: 'Чат',
+    url: '/chat',
+    iosIcon: chatbubbleEllipsesOutline,
+    mdIcon: chatbubbleEllipsesOutline
   },
   {
-    title: 'Spam',
-    url: '/folder/Spam',
-    iosIcon: warningOutline,
-    mdIcon: warningSharp
+    title: 'AI',
+    url: '/ai',
+    iosIcon: sparklesOutline,
+    mdIcon: sparklesOutline
   }
 ];
 
-const labels = ['Family', 'Friends', 'Notes', 'Work', 'Travel', 'Reminders'];
-
 const Menu: React.FC = () => {
   const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   return (
     <IonMenu contentId="main" type="overlay">
       <IonContent>
         <IonList id="inbox-list">
-          <IonListHeader>Inbox</IonListHeader>
-          <IonNote>hi@ionicframework.com</IonNote>
+          <IonListHeader>GruzReis</IonListHeader>
+          <IonNote>{user?.name ?? 'Пользователь'}</IonNote>
           {appPages.map((appPage, index) => {
             return (
               <IonMenuToggle key={index} autoHide={false}>
@@ -81,16 +89,10 @@ const Menu: React.FC = () => {
               </IonMenuToggle>
             );
           })}
-        </IonList>
-
-        <IonList id="labels-list">
-          <IonListHeader>Labels</IonListHeader>
-          {labels.map((label, index) => (
-            <IonItem lines="none" key={index}>
-              <IonIcon aria-hidden="true" slot="start" icon={bookmarkOutline} />
-              <IonLabel>{label}</IonLabel>
-            </IonItem>
-          ))}
+          <IonItem lines="none" detail={false} button onClick={logout}>
+            <IonIcon aria-hidden="true" slot="start" icon={logOutOutline} />
+            <IonLabel>Выйти</IonLabel>
+          </IonItem>
         </IonList>
       </IonContent>
     </IonMenu>
