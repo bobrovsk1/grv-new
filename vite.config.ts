@@ -13,6 +13,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    env: {
+      VITE_USE_MOCK_API: 'true',
+    },
     setupFiles: './src/setupTests.ts',
     server: {
       deps: {

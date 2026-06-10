@@ -1,4 +1,3 @@
-import { mockRequest } from './mockApi';
 import { ApiResponse, RequestPayload } from './types';
 
 export class ApiError extends Error {
@@ -13,8 +12,9 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_API_URL ?? '';
-const USE_MOCK_API = String(import.meta.env.VITE_USE_MOCK_API ?? 'true') === 'true' || !API_BASE_URL;
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_API_URL ?? 'https://paitza.com';
+const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true';
 
 const normalizePayload = (payload: RequestPayload = {}) => {
   const token = payload.token ?? localStorage.getItem('grv-token') ?? undefined;
@@ -42,6 +42,7 @@ export const request = async <T>(methodName: string, payload: RequestPayload = {
   const body = normalizePayload(payload);
 
   if (USE_MOCK_API) {
+    const { mockRequest } = await import('./mockApi');
     const response = (await mockRequest(methodName, body)) as ApiResponse<T>;
     if (!response) {
       throw new ApiError('Пустой ответ mock API', { code: 'EMPTY_RESPONSE' });
@@ -91,7 +92,7 @@ export const request = async <T>(methodName: string, payload: RequestPayload = {
       throw error;
     }
 
-    throw new ApiError('Нет соединения с API. Проверьте сеть или включите mock-режим.', {
+    throw new ApiError('Нет соединения с API. Проверьте адрес backend или доступность сервера.', {
       code: 'NETWORK_ERROR',
     });
   }
